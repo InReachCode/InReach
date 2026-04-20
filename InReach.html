@@ -1,0 +1,1070 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700&family=DM+Sans:wght@300;400;500&display=swap');
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0a0a0f;
+    --surface: #12121a;
+    --surface2: #1a1a26;
+    --border: rgba(255,255,255,0.07);
+    --accent: #6C63FF;
+    --accent2: #00D4AA;
+    --text: #f0f0f8;
+    --muted: #888899;
+    --danger: #FF6B6B;
+    --warning: #FFB800;
+    --success: #00D4AA;
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  /* SIDEBAR */
+  .layout { display: flex; min-height: 100vh; }
+  .sidebar {
+    width: 220px;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    padding: 0;
+    flex-shrink: 0;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+  }
+
+  .logo {
+    padding: 20px 20px 16px;
+    border-bottom: 1px solid var(--border);
+    font-family: 'Syne', sans-serif;
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+  }
+  .logo span { color: var(--accent); }
+
+  .nav { flex: 1; padding: 12px 0; }
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 20px;
+    color: var(--muted);
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 500;
+    transition: all 0.15s;
+    border-left: 2px solid transparent;
+  }
+  .nav-item:hover { color: var(--text); background: rgba(255,255,255,0.03); }
+  .nav-item.active { color: var(--text); border-left-color: var(--accent); background: rgba(108,99,255,0.08); }
+  .nav-icon { width: 16px; height: 16px; flex-shrink: 0; }
+
+  .sidebar-footer {
+    padding: 16px 20px;
+    border-top: 1px solid var(--border);
+  }
+  .api-badge {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 11px;
+    color: var(--muted);
+  }
+  .api-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--danger); }
+  .api-dot.connected { background: var(--success); }
+
+  /* MAIN */
+  .main { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+
+  /* TOPBAR */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 28px;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg);
+  }
+  .topbar-title { font-family: 'Syne', sans-serif; font-size: 16px; font-weight: 600; }
+  .topbar-actions { display: flex; gap: 10px; align-items: center; }
+
+  .btn {
+    padding: 8px 16px;
+    border-radius: 8px;
+    border: none;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 500;
+    font-family: 'DM Sans', sans-serif;
+    transition: all 0.15s;
+  }
+  .btn-primary { background: var(--accent); color: white; }
+  .btn-primary:hover { background: #5a52e0; }
+  .btn-ghost { background: var(--surface2); color: var(--text); border: 1px solid var(--border); }
+  .btn-ghost:hover { background: rgba(255,255,255,0.08); }
+  .btn-sm { padding: 6px 12px; font-size: 12px; }
+  .btn-danger { background: rgba(255,107,107,0.15); color: var(--danger); border: 1px solid rgba(255,107,107,0.3); }
+
+  /* CONTENT */
+  .content { flex: 1; overflow-y: auto; padding: 24px 28px; }
+
+  /* PAGES */
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* STATS GRID */
+  .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 24px; }
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px 20px;
+  }
+  .stat-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 6px; }
+  .stat-value { font-family: 'Syne', sans-serif; font-size: 26px; font-weight: 700; }
+  .stat-change { font-size: 11px; margin-top: 4px; color: var(--success); }
+  .stat-change.neg { color: var(--danger); }
+
+  /* CAMPAIGNS */
+  .section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+  .section-title { font-family: 'Syne', sans-serif; font-size: 14px; font-weight: 600; }
+
+  .campaign-list { display: flex; flex-direction: column; gap: 10px; }
+  .campaign-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 20px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    cursor: pointer;
+    transition: border-color 0.15s;
+  }
+  .campaign-card:hover { border-color: rgba(108,99,255,0.4); }
+  .campaign-icon {
+    width: 36px; height: 36px;
+    border-radius: 8px;
+    background: rgba(108,99,255,0.15);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+    flex-shrink: 0;
+  }
+  .campaign-info { flex: 1; }
+  .campaign-name { font-weight: 500; font-size: 13px; margin-bottom: 2px; }
+  .campaign-meta { font-size: 11px; color: var(--muted); }
+  .campaign-stats { display: flex; gap: 20px; }
+  .cstat { text-align: center; }
+  .cstat-val { font-family: 'Syne', sans-serif; font-size: 15px; font-weight: 600; }
+  .cstat-label { font-size: 10px; color: var(--muted); }
+
+  .badge {
+    padding: 3px 8px;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .badge-active { background: rgba(0,212,170,0.15); color: var(--success); }
+  .badge-paused { background: rgba(255,184,0,0.15); color: var(--warning); }
+  .badge-draft { background: rgba(255,255,255,0.07); color: var(--muted); }
+
+  /* PROGRESS BAR */
+  .progress-wrap { margin-top: 6px; }
+  .progress-bar { height: 3px; background: rgba(255,255,255,0.07); border-radius: 2px; overflow: hidden; }
+  .progress-fill { height: 100%; border-radius: 2px; background: var(--accent); }
+  .progress-fill.green { background: var(--success); }
+
+  /* AI GENERATOR */
+  .generator-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+  }
+  .card-title { font-family: 'Syne', sans-serif; font-size: 13px; font-weight: 600; margin-bottom: 16px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
+
+  .form-group { margin-bottom: 14px; }
+  .form-label { font-size: 12px; color: var(--muted); margin-bottom: 6px; display: block; }
+  .form-input, .form-select, .form-textarea {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    outline: none;
+    transition: border-color 0.15s;
+    resize: none;
+  }
+  .form-input:focus, .form-select:focus, .form-textarea:focus { border-color: var(--accent); }
+  .form-textarea { min-height: 100px; }
+  .form-select option { background: #1a1a26; }
+
+  /* OUTPUT */
+  .output-box {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+    min-height: 200px;
+    font-size: 13px;
+    line-height: 1.8;
+    color: var(--text);
+    position: relative;
+  }
+  .output-placeholder { color: var(--muted); font-style: italic; }
+
+  .generating-indicator {
+    display: none;
+    align-items: center;
+    gap: 8px;
+    color: var(--accent);
+    font-size: 12px;
+    margin-bottom: 12px;
+  }
+  .generating-indicator.visible { display: flex; }
+  .dot-pulse { display: flex; gap: 3px; }
+  .dot-pulse span {
+    width: 4px; height: 4px;
+    border-radius: 50%;
+    background: var(--accent);
+    animation: pulse 1.2s ease-in-out infinite;
+  }
+  .dot-pulse span:nth-child(2) { animation-delay: 0.2s; }
+  .dot-pulse span:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes pulse { 0%,80%,100%{opacity:0.3} 40%{opacity:1} }
+
+  .output-actions { display: flex; gap: 8px; margin-top: 10px; }
+
+  /* ACCOUNTS */
+  .accounts-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .account-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px;
+    text-align: center;
+  }
+  .account-avatar {
+    width: 48px; height: 48px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 16px;
+    margin: 0 auto 12px;
+  }
+  .account-name { font-weight: 500; font-size: 13px; margin-bottom: 2px; }
+  .account-role { font-size: 11px; color: var(--muted); margin-bottom: 12px; }
+  .account-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+  .account-stat { background: var(--surface2); border-radius: 6px; padding: 8px; }
+  .account-stat-val { font-family: 'Syne', sans-serif; font-size: 16px; font-weight: 600; }
+  .account-stat-label { font-size: 10px; color: var(--muted); }
+
+  /* SETTINGS */
+  .settings-section { margin-bottom: 28px; }
+  .settings-title { font-family: 'Syne', sans-serif; font-size: 15px; font-weight: 600; margin-bottom: 16px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+  .settings-row { display: flex; align-items: center; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid var(--border); }
+  .settings-row:last-child { border-bottom: none; }
+  .settings-row-info h4 { font-size: 13px; font-weight: 500; margin-bottom: 2px; }
+  .settings-row-info p { font-size: 12px; color: var(--muted); }
+
+  /* TOGGLE */
+  .toggle { position: relative; width: 36px; height: 20px; flex-shrink: 0; }
+  .toggle input { opacity: 0; width: 0; height: 0; }
+  .toggle-slider {
+    position: absolute; inset: 0;
+    background: rgba(255,255,255,0.1);
+    border-radius: 20px;
+    cursor: pointer;
+    transition: 0.2s;
+  }
+  .toggle-slider:before {
+    content: '';
+    position: absolute;
+    width: 14px; height: 14px;
+    left: 3px; top: 3px;
+    background: white;
+    border-radius: 50%;
+    transition: 0.2s;
+  }
+  .toggle input:checked + .toggle-slider { background: var(--accent); }
+  .toggle input:checked + .toggle-slider:before { transform: translateX(16px); }
+
+  /* API KEY INPUT */
+  .api-key-wrap { position: relative; }
+  .api-key-input { padding-right: 70px !important; font-family: monospace; letter-spacing: 1px; }
+  .api-key-btn {
+    position: absolute;
+    right: 8px; top: 50%;
+    transform: translateY(-50%);
+    background: var(--accent);
+    border: none;
+    color: white;
+    padding: 4px 10px;
+    border-radius: 5px;
+    font-size: 11px;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  /* MODAL */
+  .modal-overlay {
+    display: none;
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.7);
+    z-index: 100;
+    align-items: center;
+    justify-content: center;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 28px;
+    width: 480px;
+    max-width: 95vw;
+  }
+  .modal-title { font-family: 'Syne', sans-serif; font-size: 18px; font-weight: 700; margin-bottom: 20px; }
+  .modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px; }
+
+  /* WHITELABEL BANNER */
+  .wl-banner {
+    background: linear-gradient(135deg, rgba(108,99,255,0.2), rgba(0,212,170,0.1));
+    border: 1px solid rgba(108,99,255,0.3);
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .wl-title { font-family: 'Syne', sans-serif; font-size: 14px; font-weight: 700; margin-bottom: 4px; }
+  .wl-desc { font-size: 12px; color: var(--muted); }
+
+  .tag-row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+  .tag { background: rgba(255,255,255,0.07); color: var(--muted); padding: 3px 10px; border-radius: 20px; font-size: 11px; cursor: pointer; border: 1px solid var(--border); }
+  .tag:hover { background: rgba(108,99,255,0.15); color: var(--text); border-color: rgba(108,99,255,0.4); }
+
+  .tone-select { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
+  .tone-btn { padding: 5px 12px; border-radius: 20px; border: 1px solid var(--border); background: transparent; color: var(--muted); font-size: 11px; cursor: pointer; font-family: 'DM Sans', sans-serif; transition: all 0.15s; }
+  .tone-btn.selected { background: rgba(108,99,255,0.2); color: var(--accent); border-color: var(--accent); }
+
+  /* Scroll */
+  .content::-webkit-scrollbar { width: 4px; }
+  .content::-webkit-scrollbar-track { background: transparent; }
+  .content::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 2px; }
+
+  /* Quick animations */
+  @keyframes fadeIn { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
+  .page.active { animation: fadeIn 0.2s ease; }
+
+  .copy-toast {
+    position: fixed;
+    bottom: 24px; right: 24px;
+    background: var(--accent);
+    color: white;
+    padding: 10px 16px;
+    border-radius: 8px;
+    font-size: 13px;
+    opacity: 0;
+    transition: opacity 0.3s;
+    pointer-events: none;
+    z-index: 200;
+  }
+  .copy-toast.show { opacity: 1; }
+
+  .generated-count { font-size: 11px; color: var(--muted); }
+  .history-item { padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 12px; color: var(--muted); }
+  .history-item:last-child { border-bottom: none; }
+</style>
+</head>
+<body>
+<div class="layout">
+
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="logo">Wa<span>Lead</span> ✦</div>
+    <nav class="nav">
+      <div class="nav-item active" onclick="showPage('dashboard', this)">
+        <svg class="nav-icon" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+        Dashboard
+      </div>
+      <div class="nav-item" onclick="showPage('generator', this)">
+        <svg class="nav-icon" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 17l-6.2 4.3 2.4-7.4L2 9.4h7.6z"/></svg>
+        Générateur IA
+      </div>
+      <div class="nav-item" onclick="showPage('campaigns', this)">
+        <svg class="nav-icon" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M3 17v3h3l9-9-3-3-9 9zM20.7 7.3a1 1 0 000-1.4l-2.6-2.6a1 1 0 00-1.4 0L15 5l4 4 1.7-1.7z"/></svg>
+        Campagnes
+      </div>
+      <div class="nav-item" onclick="showPage('accounts', this)">
+        <svg class="nav-icon" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
+        Multi-comptes
+      </div>
+      <div class="nav-item" onclick="showPage('whitelabel', this)">
+        <svg class="nav-icon" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M20.59 13.41l-7.17 7.17a2 2 0 01-2.83 0L2 12V2h10l8.59 8.59a2 2 0 010 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
+        White Label
+      </div>
+      <div class="nav-item" onclick="showPage('settings', this)">
+        <svg class="nav-icon" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+        Paramètres
+      </div>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="api-badge">
+        <div class="api-dot" id="api-dot"></div>
+        <span id="api-status-label">API non configurée</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <div class="main">
+    <div class="topbar">
+      <div class="topbar-title" id="page-title">Dashboard</div>
+      <div class="topbar-actions">
+        <button class="btn btn-ghost btn-sm" onclick="showPage('generator', document.querySelector('[onclick*=generator]'))">✦ Générer des messages</button>
+        <button class="btn btn-primary btn-sm" onclick="document.getElementById('new-campaign-modal').classList.add('open')">+ Nouvelle campagne</button>
+      </div>
+    </div>
+
+    <div class="content">
+
+      <!-- DASHBOARD -->
+      <div class="page active" id="page-dashboard">
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-label">Messages envoyés</div>
+            <div class="stat-value" style="color:var(--accent)">1,247</div>
+            <div class="stat-change">↑ +18% cette semaine</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Taux de réponse</div>
+            <div class="stat-value" style="color:var(--accent2)">34%</div>
+            <div class="stat-change">↑ +5% vs mois dernier</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Meetings bookés</div>
+            <div class="stat-value" style="color:var(--warning)">89</div>
+            <div class="stat-change">↑ +12 cette semaine</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Campagnes actives</div>
+            <div class="stat-value">3</div>
+            <div class="stat-change neg">1 en pause</div>
+          </div>
+        </div>
+
+        <div class="section-header">
+          <div class="section-title">Campagnes récentes</div>
+        </div>
+        <div class="campaign-list">
+          <div class="campaign-card">
+            <div class="campaign-icon">🎯</div>
+            <div class="campaign-info">
+              <div class="campaign-name">Outreach SaaS Founders</div>
+              <div class="campaign-meta">LinkedIn · 320 prospects · Démarré 12 avr.</div>
+              <div class="progress-wrap">
+                <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--muted);margin-bottom:4px"><span>Progression</span><span>68%</span></div>
+                <div class="progress-bar"><div class="progress-fill" style="width:68%"></div></div>
+              </div>
+            </div>
+            <div class="campaign-stats">
+              <div class="cstat"><div class="cstat-val" style="color:var(--accent2)">38%</div><div class="cstat-label">Réponses</div></div>
+              <div class="cstat"><div class="cstat-val" style="color:var(--warning)">24</div><div class="cstat-label">Meetings</div></div>
+            </div>
+            <span class="badge badge-active">Actif</span>
+          </div>
+
+          <div class="campaign-card">
+            <div class="campaign-icon">🏢</div>
+            <div class="campaign-info">
+              <div class="campaign-name">Agences Marketing Paris</div>
+              <div class="campaign-meta">LinkedIn · 180 prospects · Démarré 8 avr.</div>
+              <div class="progress-wrap">
+                <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--muted);margin-bottom:4px"><span>Progression</span><span>45%</span></div>
+                <div class="progress-bar"><div class="progress-fill green" style="width:45%"></div></div>
+              </div>
+            </div>
+            <div class="campaign-stats">
+              <div class="cstat"><div class="cstat-val" style="color:var(--accent2)">29%</div><div class="cstat-label">Réponses</div></div>
+              <div class="cstat"><div class="cstat-val" style="color:var(--warning)">18</div><div class="cstat-label">Meetings</div></div>
+            </div>
+            <span class="badge badge-active">Actif</span>
+          </div>
+
+          <div class="campaign-card">
+            <div class="campaign-icon">🚀</div>
+            <div class="campaign-info">
+              <div class="campaign-name">Scale-ups Series A</div>
+              <div class="campaign-meta">LinkedIn · 250 prospects · Démarré 1 avr.</div>
+              <div class="progress-wrap">
+                <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--muted);margin-bottom:4px"><span>Progression</span><span>22%</span></div>
+                <div class="progress-bar"><div class="progress-fill" style="width:22%;background:var(--warning)"></div></div>
+              </div>
+            </div>
+            <div class="campaign-stats">
+              <div class="cstat"><div class="cstat-val" style="color:var(--accent2)">31%</div><div class="cstat-label">Réponses</div></div>
+              <div class="cstat"><div class="cstat-val" style="color:var(--warning)">47</div><div class="cstat-label">Meetings</div></div>
+            </div>
+            <span class="badge badge-paused">Pause</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- GENERATOR -->
+      <div class="page" id="page-generator">
+        <div class="generator-grid">
+          <div>
+            <div class="card">
+              <div class="card-title">Profil du prospect</div>
+              <div class="form-group">
+                <label class="form-label">Nom du prospect</label>
+                <input class="form-input" id="prospect-name" placeholder="ex: Marie Dupont" value="Thomas Renard">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Poste</label>
+                <input class="form-input" id="prospect-role" placeholder="ex: CEO, Directeur Marketing..." value="Directeur Commercial">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Entreprise</label>
+                <input class="form-input" id="prospect-company" placeholder="ex: Acme Corp" value="TechVision SAS">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Secteur</label>
+                <input class="form-input" id="prospect-sector" placeholder="ex: SaaS, Fintech..." value="Logiciels B2B">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Infos contextuelles <span style="color:var(--muted)">(optionnel)</span></label>
+                <textarea class="form-textarea" id="prospect-context" placeholder="Post récent, actualité entreprise, défi identifié..." style="min-height:70px">L'entreprise vient de lever 2M€ et cherche à scaler son équipe commerciale.</textarea>
+              </div>
+            </div>
+
+            <div class="card" style="margin-top:14px">
+              <div class="card-title">Paramètres du message</div>
+              <div class="form-group">
+                <label class="form-label">Ton</label>
+                <div class="tone-select">
+                  <button class="tone-btn selected" onclick="selectTone(this)">Professionnel</button>
+                  <button class="tone-btn" onclick="selectTone(this)">Direct</button>
+                  <button class="tone-btn" onclick="selectTone(this)">Décontracté</button>
+                  <button class="tone-btn" onclick="selectTone(this)">Curieux</button>
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Objectif du message</label>
+                <select class="form-select" id="msg-goal">
+                  <option>Prendre un premier RDV de 15min</option>
+                  <option>Partager une ressource utile</option>
+                  <option>Proposer une démo</option>
+                  <option>Relance après connexion</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Votre valeur ajoutée</label>
+                <input class="form-input" id="value-prop" placeholder="Ce que vous apportez..." value="Automatisation LinkedIn qui booste les réponses de +200%">
+              </div>
+              <div class="tag-row" id="quick-tags">
+                <span style="font-size:11px;color:var(--muted);align-self:center">Accroches rapides :</span>
+                <span class="tag" onclick="addTag(this)">💡 Pain point</span>
+                <span class="tag" onclick="addTag(this)">🏆 Résultat client</span>
+                <span class="tag" onclick="addTag(this)">🎯 Question ouverte</span>
+                <span class="tag" onclick="addTag(this)">📈 Stat percutante</span>
+              </div>
+            </div>
+
+            <button class="btn btn-primary" style="width:100%;margin-top:14px;padding:12px" onclick="generateMessage()">
+              ✦ Générer le message LinkedIn
+            </button>
+          </div>
+
+          <div>
+            <div class="card">
+              <div class="card-title" style="display:flex;justify-content:space-between;align-items:center">
+                <span>Message généré</span>
+                <span class="generated-count" id="gen-count">0 généré</span>
+              </div>
+              <div class="generating-indicator" id="gen-indicator">
+                <div class="dot-pulse"><span></span><span></span><span></span></div>
+                L'IA rédige votre message...
+              </div>
+              <div class="output-box" id="output-box">
+                <span class="output-placeholder">Le message personnalisé apparaîtra ici...</span>
+              </div>
+              <div class="output-actions">
+                <button class="btn btn-ghost btn-sm" onclick="copyMessage()">📋 Copier</button>
+                <button class="btn btn-ghost btn-sm" onclick="generateMessage()">↺ Regénérer</button>
+                <button class="btn btn-primary btn-sm" onclick="saveToHistory()">+ Ajouter à campagne</button>
+              </div>
+            </div>
+
+            <div class="card" style="margin-top:14px">
+              <div class="card-title">Historique de génération</div>
+              <div id="history-list">
+                <div style="color:var(--muted);font-size:12px;font-style:italic">Aucun message généré encore.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CAMPAIGNS -->
+      <div class="page" id="page-campaigns">
+        <div class="section-header">
+          <div class="section-title">Toutes les campagnes</div>
+          <button class="btn btn-primary btn-sm" onclick="document.getElementById('new-campaign-modal').classList.add('open')">+ Nouvelle</button>
+        </div>
+        <div class="campaign-list">
+          <div class="campaign-card">
+            <div class="campaign-icon">🎯</div>
+            <div class="campaign-info">
+              <div class="campaign-name">Outreach SaaS Founders</div>
+              <div class="campaign-meta">320 prospects · 218 envoyés · Séquence 3 étapes</div>
+            </div>
+            <div class="campaign-stats">
+              <div class="cstat"><div class="cstat-val">68%</div><div class="cstat-label">Complété</div></div>
+              <div class="cstat"><div class="cstat-val" style="color:var(--success)">38%</div><div class="cstat-label">Réponses</div></div>
+              <div class="cstat"><div class="cstat-val" style="color:var(--warning)">24</div><div class="cstat-label">Meetings</div></div>
+            </div>
+            <span class="badge badge-active">Actif</span>
+          </div>
+          <div class="campaign-card">
+            <div class="campaign-icon">🏢</div>
+            <div class="campaign-info">
+              <div class="campaign-name">Agences Marketing Paris</div>
+              <div class="campaign-meta">180 prospects · 81 envoyés · Séquence 2 étapes</div>
+            </div>
+            <div class="campaign-stats">
+              <div class="cstat"><div class="cstat-val">45%</div><div class="cstat-label">Complété</div></div>
+              <div class="cstat"><div class="cstat-val" style="color:var(--success)">29%</div><div class="cstat-label">Réponses</div></div>
+              <div class="cstat"><div class="cstat-val" style="color:var(--warning)">18</div><div class="cstat-label">Meetings</div></div>
+            </div>
+            <span class="badge badge-active">Actif</span>
+          </div>
+          <div class="campaign-card">
+            <div class="campaign-icon">🚀</div>
+            <div class="campaign-info">
+              <div class="campaign-name">Scale-ups Series A</div>
+              <div class="campaign-meta">250 prospects · 55 envoyés · Séquence 4 étapes</div>
+            </div>
+            <div class="campaign-stats">
+              <div class="cstat"><div class="cstat-val">22%</div><div class="cstat-label">Complété</div></div>
+              <div class="cstat"><div class="cstat-val" style="color:var(--success)">31%</div><div class="cstat-label">Réponses</div></div>
+              <div class="cstat"><div class="cstat-val" style="color:var(--warning)">47</div><div class="cstat-label">Meetings</div></div>
+            </div>
+            <span class="badge badge-paused">Pause</span>
+          </div>
+          <div class="campaign-card" style="border-style:dashed;justify-content:center;color:var(--muted);gap:8px" onclick="document.getElementById('new-campaign-modal').classList.add('open')">
+            <span style="font-size:20px">+</span>
+            <span style="font-size:13px">Créer une campagne</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ACCOUNTS -->
+      <div class="page" id="page-accounts">
+        <div class="section-header">
+          <div class="section-title">Comptes LinkedIn</div>
+          <button class="btn btn-primary btn-sm">+ Ajouter un compte</button>
+        </div>
+        <div class="accounts-grid">
+          <div class="account-card">
+            <div class="account-avatar">JM</div>
+            <div class="account-name">Jean Martin</div>
+            <div class="account-role">CEO · TechVision</div>
+            <div class="account-stats">
+              <div class="account-stat">
+                <div class="account-stat-val" style="color:var(--accent2)">89%</div>
+                <div class="account-stat-label">Santé compte</div>
+              </div>
+              <div class="account-stat">
+                <div class="account-stat-val" style="color:var(--warning)">40</div>
+                <div class="account-stat-label">Msg/jour</div>
+              </div>
+            </div>
+            <span class="badge badge-active" style="font-size:11px">Connecté</span>
+          </div>
+
+          <div class="account-card">
+            <div class="account-avatar" style="background: linear-gradient(135deg, #FF6B6B, #FFB800)">SC</div>
+            <div class="account-name">Sophie Clement</div>
+            <div class="account-role">Head of Sales · AgencyPro</div>
+            <div class="account-stats">
+              <div class="account-stat">
+                <div class="account-stat-val" style="color:var(--accent2)">76%</div>
+                <div class="account-stat-label">Santé compte</div>
+              </div>
+              <div class="account-stat">
+                <div class="account-stat-val" style="color:var(--warning)">25</div>
+                <div class="account-stat-label">Msg/jour</div>
+              </div>
+            </div>
+            <span class="badge badge-active" style="font-size:11px">Connecté</span>
+          </div>
+
+          <div class="account-card" style="border-style:dashed;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:180px;gap:8px;cursor:pointer;color:var(--muted)">
+            <span style="font-size:28px">+</span>
+            <span style="font-size:12px">Ajouter un compte</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- WHITE LABEL -->
+      <div class="page" id="page-whitelabel">
+        <div class="wl-banner">
+          <div>
+            <div class="wl-title">✦ Mode White Label activé</div>
+            <div class="wl-desc">Revendez cet outil sous votre propre marque à vos clients agences.</div>
+          </div>
+          <button class="btn btn-primary">Configurer ma marque</button>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
+          <div class="card">
+            <div class="card-title">Personnalisation de la marque</div>
+            <div class="form-group">
+              <label class="form-label">Nom de votre solution</label>
+              <input class="form-input" placeholder="ex: LeadFlow AI, ProspectBot..." value="LeadFlow AI">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Couleur principale</label>
+              <div style="display:flex;gap:8px;align-items:center">
+                <input type="color" value="#6C63FF" style="width:40px;height:36px;border:none;border-radius:8px;background:none;cursor:pointer">
+                <input class="form-input" value="#6C63FF" style="flex:1">
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Domaine personnalisé</label>
+              <input class="form-input" placeholder="app.votredomaine.com">
+            </div>
+            <button class="btn btn-primary" style="width:100%">Appliquer la personnalisation</button>
+          </div>
+
+          <div class="card">
+            <div class="card-title">Vos clients</div>
+            <div style="display:flex;flex-direction:column;gap:10px">
+              <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border)">
+                <div>
+                  <div style="font-size:13px;font-weight:500">Agence Digital+</div>
+                  <div style="font-size:11px;color:var(--muted)">3 licences · 149€/mois</div>
+                </div>
+                <span class="badge badge-active">Actif</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border)">
+                <div>
+                  <div style="font-size:13px;font-weight:500">StartupBoost</div>
+                  <div style="font-size:11px;color:var(--muted)">1 licence · 59€/mois</div>
+                </div>
+                <span class="badge badge-active">Actif</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0">
+                <div>
+                  <div style="font-size:13px;font-weight:500">GrowthHive</div>
+                  <div style="font-size:11px;color:var(--muted)">5 licences · 249€/mois</div>
+                </div>
+                <span class="badge badge-paused">Pause</span>
+              </div>
+            </div>
+            <div style="margin-top:14px;padding-top:14px;border-top:1px solid var(--border);display:flex;justify-content:space-between">
+              <span style="font-size:12px;color:var(--muted)">MRR total</span>
+              <span style="font-family:'Syne',sans-serif;font-weight:700;color:var(--accent2)">457€/mois</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SETTINGS -->
+      <div class="page" id="page-settings">
+        <div class="settings-section">
+          <div class="settings-title">Clé API Anthropic (Claude)</div>
+          <div class="form-group">
+            <label class="form-label">Votre clé API — <a href="https://console.anthropic.com" style="color:var(--accent)">Créer un compte gratuit →</a></label>
+            <div class="api-key-wrap">
+              <input class="form-input api-key-input" id="api-key-input" type="password" placeholder="sk-ant-api..." oninput="checkApiKey()">
+              <button class="api-key-btn" onclick="saveApiKey()">Sauver</button>
+            </div>
+          </div>
+          <p style="font-size:11px;color:var(--muted);margin-top:6px">La clé est stockée localement dans votre navigateur. Elle n'est jamais envoyée à nos serveurs.</p>
+        </div>
+
+        <div class="settings-section">
+          <div class="settings-title">Limites d'envoi LinkedIn</div>
+          <div class="settings-row">
+            <div class="settings-row-info">
+              <h4>Messages par jour / compte</h4>
+              <p>Limite recommandée pour éviter les restrictions LinkedIn</p>
+            </div>
+            <input type="range" min="5" max="100" value="40" style="width:120px" oninput="this.nextElementSibling.textContent=this.value+'/j'"> <span style="font-size:12px;min-width:32px;color:var(--text)">40/j</span>
+          </div>
+          <div class="settings-row">
+            <div class="settings-row-info">
+              <h4>Délai entre messages</h4>
+              <p>Comportement naturel pour éviter les détections</p>
+            </div>
+            <select class="form-select" style="width:130px">
+              <option>2-5 minutes</option>
+              <option>5-10 minutes</option>
+              <option>10-20 minutes</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="settings-section">
+          <div class="settings-title">Notifications</div>
+          <div class="settings-row">
+            <div class="settings-row-info">
+              <h4>Nouvelle réponse LinkedIn</h4>
+              <p>Alerte email dès qu'un prospect répond</p>
+            </div>
+            <label class="toggle"><input type="checkbox" checked><span class="toggle-slider"></span></label>
+          </div>
+          <div class="settings-row">
+            <div class="settings-row-info">
+              <h4>Rapport hebdomadaire</h4>
+              <p>Résumé des performances chaque lundi</p>
+            </div>
+            <label class="toggle"><input type="checkbox" checked><span class="toggle-slider"></span></label>
+          </div>
+          <div class="settings-row">
+            <div class="settings-row-info">
+              <h4>Alerte santé de compte</h4>
+              <p>Prévention si un compte LinkedIn est à risque</p>
+            </div>
+            <label class="toggle"><input type="checkbox"><span class="toggle-slider"></span></label>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- NEW CAMPAIGN MODAL -->
+<div class="modal-overlay" id="new-campaign-modal">
+  <div class="modal">
+    <div class="modal-title">Nouvelle campagne</div>
+    <div class="form-group">
+      <label class="form-label">Nom de la campagne</label>
+      <input class="form-input" placeholder="ex: Outreach CTOs SaaS Q2 2025">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Cible</label>
+      <input class="form-input" placeholder="ex: CTOs startup B2B Series A">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Nombre de prospects estimé</label>
+      <input class="form-input" type="number" placeholder="100" value="200">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Compte LinkedIn utilisé</label>
+      <select class="form-select">
+        <option>Jean Martin — CEO TechVision</option>
+        <option>Sophie Clement — Head of Sales</option>
+      </select>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="document.getElementById('new-campaign-modal').classList.remove('open')">Annuler</button>
+      <button class="btn btn-primary" onclick="createCampaign()">Créer la campagne</button>
+    </div>
+  </div>
+</div>
+
+<div class="copy-toast" id="copy-toast">✓ Copié dans le presse-papiers</div>
+
+<script>
+const titles = {dashboard:'Dashboard',generator:'Générateur IA',campaigns:'Campagnes',accounts:'Multi-comptes',whitelabel:'White Label',settings:'Paramètres'};
+let apiKey = localStorage.getItem('walead_api_key') || '';
+let genCount = 0;
+let history = [];
+let selectedTone = 'Professionnel';
+
+function showPage(id, el) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  if (el) el.classList.add('active');
+  document.getElementById('page-title').textContent = titles[id] || id;
+}
+
+function updateApiStatus() {
+  const dot = document.getElementById('api-dot');
+  const label = document.getElementById('api-status-label');
+  if (apiKey && apiKey.startsWith('sk-ant')) {
+    dot.classList.add('connected');
+    label.textContent = 'API connectée';
+  } else {
+    dot.classList.remove('connected');
+    label.textContent = 'API non configurée';
+  }
+}
+
+function checkApiKey() {
+  apiKey = document.getElementById('api-key-input').value;
+  updateApiStatus();
+}
+
+function saveApiKey() {
+  apiKey = document.getElementById('api-key-input').value;
+  if (apiKey) localStorage.setItem('walead_api_key', apiKey);
+  updateApiStatus();
+  showToast('✓ Clé API sauvegardée');
+}
+
+function selectTone(btn) {
+  document.querySelectorAll('.tone-btn').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  selectedTone = btn.textContent;
+}
+
+function addTag(tag) {
+  const input = document.getElementById('prospect-context');
+  const tagText = tag.textContent.split(' ').slice(1).join(' ');
+  input.value += (input.value ? '\n' : '') + tagText;
+  tag.style.opacity = '0.4';
+  setTimeout(() => tag.style.opacity = '1', 1000);
+}
+
+async function generateMessage() {
+  const name = document.getElementById('prospect-name').value || 'le prospect';
+  const role = document.getElementById('prospect-role').value || '';
+  const company = document.getElementById('prospect-company').value || '';
+  const sector = document.getElementById('prospect-sector').value || '';
+  const context = document.getElementById('prospect-context').value || '';
+  const goal = document.getElementById('msg-goal').value || '';
+  const valueProp = document.getElementById('value-prop').value || '';
+
+  const outputBox = document.getElementById('output-box');
+  const indicator = document.getElementById('gen-indicator');
+  indicator.classList.add('visible');
+  outputBox.innerHTML = '';
+
+  const storedKey = localStorage.getItem('walead_api_key') || apiKey;
+
+  if (!storedKey || !storedKey.startsWith('sk-ant')) {
+    indicator.classList.remove('visible');
+    outputBox.innerHTML = `<div style="color:var(--danger);font-size:13px">
+      ⚠️ Clé API manquante.<br><br>
+      Rendez-vous dans <strong>Paramètres</strong> pour entrer votre clé Anthropic.<br>
+      <a href="https://console.anthropic.com" style="color:var(--accent)">Créer un compte gratuit →</a>
+    </div>`;
+    return;
+  }
+
+  const prompt = `Tu es un expert en prospection LinkedIn B2B. Rédige un message LinkedIn court, personnalisé et percutant.
+
+Prospect : ${name}, ${role} chez ${company} (secteur : ${sector})
+Contexte : ${context}
+Objectif : ${goal}
+Ton : ${selectedTone}
+Ma valeur ajoutée : ${valueProp}
+
+Règles :
+- Maximum 300 caractères (format LinkedIn)
+- Commence par le prénom
+- Pas de formule générique
+- Une accroche contextuelle basée sur les infos du prospect
+- Une valeur claire
+- Un appel à l'action simple
+- Pas de pression commerciale
+
+Réponds uniquement avec le message, sans guillemets ni explication.`;
+
+  try {
+    const resp = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-api-key': storedKey, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' },
+      body: JSON.stringify({ model: 'claude-sonnet-4-20250514', max_tokens: 400, messages: [{ role: 'user', content: prompt }] })
+    });
+
+    const data = await resp.json();
+
+    if (data.error) {
+      indicator.classList.remove('visible');
+      outputBox.innerHTML = `<div style="color:var(--danger)">Erreur API : ${data.error.message}</div>`;
+      return;
+    }
+
+    const msg = data.content[0].text;
+    indicator.classList.remove('visible');
+    outputBox.textContent = msg;
+    genCount++;
+    document.getElementById('gen-count').textContent = genCount + ' généré' + (genCount > 1 ? 's' : '');
+
+    history.unshift({ name, company, msg, time: new Date().toLocaleTimeString('fr-FR', {hour:'2-digit',minute:'2-digit'}) });
+    updateHistory();
+
+  } catch (e) {
+    indicator.classList.remove('visible');
+    outputBox.innerHTML = `<div style="color:var(--danger)">Erreur de connexion. Vérifiez votre clé API.</div>`;
+  }
+}
+
+function updateHistory() {
+  const list = document.getElementById('history-list');
+  if (!history.length) return;
+  list.innerHTML = history.slice(0, 5).map(h => `
+    <div class="history-item">
+      <div style="color:var(--text);font-weight:500;margin-bottom:2px">${h.name} · ${h.company}</div>
+      <div style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${h.msg.substring(0,80)}...</div>
+      <div style="margin-top:2px;font-size:10px">${h.time}</div>
+    </div>
+  `).join('');
+}
+
+function copyMessage() {
+  const txt = document.getElementById('output-box').textContent;
+  if (!txt || txt.includes('apparaîtra ici')) return;
+  navigator.clipboard.writeText(txt).then(() => showToast('✓ Copié dans le presse-papiers'));
+}
+
+function saveToHistory() {
+  showToast('✓ Ajouté à la campagne');
+}
+
+function showToast(msg) {
+  const toast = document.getElementById('copy-toast');
+  toast.textContent = msg;
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 2500);
+}
+
+function createCampaign() {
+  document.getElementById('new-campaign-modal').classList.remove('open');
+  showToast('✓ Campagne créée avec succès');
+}
+
+document.getElementById('new-campaign-modal').addEventListener('click', function(e) {
+  if (e.target === this) this.classList.remove('open');
+});
+
+if (apiKey) {
+  document.getElementById('api-key-input').value = apiKey;
+  updateApiStatus();
+}
+</script>
+</body>
+</html>
